@@ -5,20 +5,18 @@ Diese README beschreibt die **Kobra-S1-Combo-/KS1C-Anpassung** des nativen ACE-P
 ## Getestete / unterstützte Versionen
 
 Offiziell getestet:
-✅ Mainsail v2.17.0
-✅ Fluidd v1.37.0
-✅ Fluidd v1.37.1
 
-Notfall-Fallback vorhanden:
-⚠️ Fluidd v1.37.0
-⚠️ Fluidd v1.37.1
+- ✅ Fluidd v1.37.3
+- ✅ Mainsail v2.18.2
 
+Historische Notfallstände:
 
-<img width="910" height="745" alt="Mainsail-1" src="https://github.com/user-attachments/assets/9132e5de-f980-41ea-809f-b6846a442a56" />
-<img width="961" height="842" alt="Mainsail-2" src="https://github.com/user-attachments/assets/041583d4-bfe7-498d-a3c1-8e972eb6ed0c" />
+- ⚠️ Fluidd v1.37.1
+- ⚠️ Fluidd v1.37.0
 
-<img width="960" height="747" alt="Fluidd-1" src="https://github.com/user-attachments/assets/3ca543ac-521a-4e59-9831-f244c5d3be54" />
-<img width="960" height="747" alt="Fluidd-2" src="https://github.com/user-attachments/assets/24370c1a-c800-438e-ba75-22f3e42f06c7" />
+Die historischen Fluidd-Versionen werden von der aktuellen Installation **nicht automatisch eingespielt**. Der alte Bundle-/Fallback-Patcher wurde entfernt, weil er aktuelle Frontend-Dateien durch ältere Builds ersetzen konnte.
+
+Der aktuelle Fix verändert keine minifizierten `assets/index-*.js`- oder `Dashboard-*.js`-Bundles. Die ACE-Oberfläche wird über einen wiederholbar installierbaren Loader in die jeweilige `index.html` eingebunden.
 
 ## Grundlage und Credits
 
@@ -53,7 +51,7 @@ Darauf aufbauend enthält diese KS1C-Fassung:
 
 ## Native Mainsail-/Fluidd-Integration
 
-Der ACE-Bereich ist direkt in das jeweilige Dashboard eingebaut:
+Der ACE-Bereich wird direkt in der jeweiligen Oberfläche angezeigt:
 
 - Mainsail: natives ACE-Panel
 - Fluidd: natives ACE-Panel
@@ -408,73 +406,134 @@ Diese Version enthält nur für Fluidd einen kleinen Style-Fix:
 
 # 9. Installation
 
-## ZIP entpacken
+## Altes Patch-Paket entfernen
+
+Der frühere Bundle-/Fallback-Patcher darf für Fluidd v1.37.3 und Mainsail v2.18.2 nicht mehr verwendet werden.
+
+Falls er noch auf dem Drucker liegt, wird nur sein alter Programmordner entfernt:
 
 ```bash
-mkdir -p ~/ACE-Mainsail-Fluidd-Patch
-cd ~/ACE-Mainsail-Fluidd-Patch
-unzip ace_ui_native_safe_update_kit_v2_spoolman_sync_restore_safe_v4_fluidd_dropdown_dark_fix.zip
+rm -rf ~/ACE-Mainsail-Fluidd-Patch
 ```
 
-## Patch anwenden
+Die aktuell funktionierenden Frontends unter `/home/pi/fluidd` und `/home/pi/mainsail` dabei **nicht löschen**.
 
-```bash
-python3 apply_ace_ui_native_patch.py --ui both
+## Neues ZIP entpacken
+
+Das aktuelle Paket heißt:
+
+```text
+ACE_UI_FIX_FLUIDD_1.37.3_MAINSAIL_2.18.2.zip
 ```
 
-Oder einzeln:
+Installation:
 
 ```bash
-python3 apply_ace_ui_native_patch.py --ui mainsail
-python3 apply_ace_ui_native_patch.py --ui fluidd
+cd ~
+
+rm -rf ~/ACE_UI_FIX_FLUIDD_1.37.3_MAINSAIL_2.18.2
+
+unzip ACE_UI_FIX_FLUIDD_1.37.3_MAINSAIL_2.18.2.zip
+
+cd ~/ACE_UI_FIX_FLUIDD_1.37.3_MAINSAIL_2.18.2
+
+chmod +x install.sh
+chmod +x uninstall.sh
+
+./install.sh
+```
+
+Erwartete Ausgabe:
+
+```text
+[OK] Fluidd gepatcht: /home/pi/fluidd/index.html
+[OK] Mainsail gepatcht: /home/pi/mainsail/index.html
+[FERTIG] Browser komplett schließen und mit Strg+Umschalt+R neu laden.
 ```
 
 ## Browser hart neu laden
 
+Nach der Installation alle Mainsail-/Fluidd-Tabs schließen, den Browser vollständig beenden und anschließend neu öffnen.
+
+Danach:
+
 ```text
 Strg + Shift + R
+```
+
+## Installation kontrollieren
+
+```bash
+grep -n "ACE_UI_SAFE_FIX" /home/pi/fluidd/index.html
+grep -n "ACE_UI_SAFE_FIX" /home/pi/mainsail/index.html
+```
+
+Beide Oberflächen müssen die Marker enthalten:
+
+```text
+ACE_UI_SAFE_FIX_BEGIN
+ACE_UI_SAFE_FIX_END
+```
+
+Die kopierten Dateien kontrollieren:
+
+```bash
+ls -la /home/pi/fluidd/ace-ui/
+ls -la /home/pi/mainsail/ace-ui/
 ```
 
 ---
 
 # 10. Verhalten nach Mainsail-/Fluidd-Update oder Neuinstallation
 
-Der Patch ist so aufgebaut, dass er auch nach Update oder frischer Neuinstallation erneut angewendet werden kann.
+Ein normales Update kann die jeweilige `index.html` ersetzen. Die minifizierten Original-Bundles bleiben vom ACE-Fix unangetastet.
+
+Nach einem Update den Fix erneut ausführen:
 
 ```bash
-python3 apply_ace_ui_native_patch.py --ui both
+cd ~/ACE_UI_FIX_FLUIDD_1.37.3_MAINSAIL_2.18.2
+./install.sh
 ```
 
-macht intern:
+Der Installer:
 
-1. Prüfen, ob Mainsail/Fluidd bereits gepatcht sind
-2. Patch anwenden, wenn der aktuelle Frontend-Build passt
-3. Falls der Build nicht direkt patchbar ist:
-   - Restore der mitgelieferten, bekannten funktionierenden nativen UI-Version
-   - dabei bleibt `config.json` erhalten
+1. prüft `/home/pi/fluidd/index.html` und `/home/pi/mainsail/index.html`
+2. entfernt einen eventuell bereits vorhandenen ACE-Loader-Block
+3. kopiert die aktuellen ACE-Dateien nach `ace-ui/`
+4. setzt den Loader genau einmal neu ein
+5. überspringt eine nicht installierte Oberfläche sauber
+
+Es erfolgt **kein automatisches Downgrade** und kein Restore eines älteren kompletten Frontends.
 
 ---
 
 # 11. Sicheres UI-Update
 
-Empfohlen:
+Fluidd und Mainsail können weiterhin über Moonraker beziehungsweise die normale Update-Funktion aktualisiert werden.
+
+Danach muss lediglich der ACE-Loader erneut installiert werden:
 
 ```bash
-./ace_ui_safe_update.sh --ui both
+cd ~/ACE_UI_FIX_FLUIDD_1.37.3_MAINSAIL_2.18.2
+./install.sh
 ```
 
-Das Script:
+Vor einem größeren Systemupdate ist ein vollständiges System- oder SD-Karten-Backup empfehlenswert.
 
-1. aktualisiert Mainsail und Fluidd über Moonraker
-2. versucht danach erneut den nativen Patch
-3. stellt nur die betroffene UI zurück, falls ein neuer Build nicht patchbar ist
-
-Einzeln:
+## ACE-Fix deinstallieren
 
 ```bash
-./ace_ui_safe_update.sh --ui mainsail
-./ace_ui_safe_update.sh --ui fluidd
+cd ~/ACE_UI_FIX_FLUIDD_1.37.3_MAINSAIL_2.18.2
+./uninstall.sh
 ```
+
+Die Deinstallation entfernt ausschließlich:
+
+- den ACE-Loader-Block aus der jeweiligen `index.html`
+- `/home/pi/fluidd/ace-ui`
+- `/home/pi/mainsail/ace-ui`
+
+Fluidd, Mainsail, Klipper, Moonraker und die Druckerkonfiguration bleiben erhalten.
 
 ---
 
@@ -483,28 +542,45 @@ Einzeln:
 ## ACE-Panel fehlt nach Update
 
 ```bash
-python3 apply_ace_ui_native_patch.py --ui both
+cd ~/ACE_UI_FIX_FLUIDD_1.37.3_MAINSAIL_2.18.2
+./install.sh
 ```
 
-## Nur Fluidd fehlt
-
-```bash
-python3 apply_ace_ui_native_patch.py --ui fluidd
-```
-
-## Nur Mainsail fehlt
-
-```bash
-python3 apply_ace_ui_native_patch.py --ui mainsail
-```
-
-## Keine sichtbare Änderung
-
-Browser hart neu laden:
+Danach Browser vollständig schließen und hart neu laden:
 
 ```text
 Strg + Shift + R
 ```
+
+## Nur eine Oberfläche wurde gepatcht
+
+Installationspfade prüfen:
+
+```bash
+ls -l /home/pi/fluidd/index.html
+ls -l /home/pi/mainsail/index.html
+```
+
+Danach den Installer erneut starten:
+
+```bash
+cd ~/ACE_UI_FIX_FLUIDD_1.37.3_MAINSAIL_2.18.2
+./install.sh
+```
+
+## Loader kontrollieren
+
+```bash
+grep -n "ACE_UI_SAFE_FIX" /home/pi/fluidd/index.html
+grep -n "ACE_UI_SAFE_FIX" /home/pi/mainsail/index.html
+```
+
+## Keine sichtbare Änderung
+
+1. Alle Tabs der Oberfläche schließen.
+2. Browser vollständig beenden.
+3. Browser neu öffnen.
+4. `Strg + Shift + R` ausführen.
 
 ## Spoolman schaltet nicht um
 
@@ -516,7 +592,6 @@ Prüfen:
 4. `SET_ACTIVE_SPOOL ID=<ID>` existiert im System
 
 ---
-
 # 13. Bezug zu den Projekten / Credits
 
 Diese KS1C-Version wird zusammen mit:
