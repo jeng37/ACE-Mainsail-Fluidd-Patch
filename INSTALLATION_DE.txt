@@ -1,0 +1,17 @@
+ACE UI FIX für Fluidd v1.37.3 und Mainsail v2.18.2
+
+1. ZIP nach /home/pi kopieren.
+2. Ausführen:
+   cd ~
+   rm -rf ACE_UI_FIX_FLUIDD_1.37.3_MAINSAIL_2.18.2
+   unzip ACE_UI_FIX_FLUIDD_1.37.3_MAINSAIL_2.18.2.zip
+   cd ACE_UI_FIX_FLUIDD_1.37.3_MAINSAIL_2.18.2
+   chmod +x install.sh uninstall.sh
+   ./install.sh
+3. Browser vollständig schließen, neu öffnen und Strg+Umschalt+R drücken.
+
+Entfernen:
+   cd ~/ACE_UI_FIX_FLUIDD_1.37.3_MAINSAIL_2.18.2
+   ./uninstall.sh
+
+Dieser Fix verändert keine minifizierten JS/CSS-Bundles und führt kein Downgrade aus.
