@@ -1,6 +1,7 @@
 ACE UI FIX für Fluidd v1.37.3 und Mainsail v2.18.2
 
-1. ZIP nach /home/pi kopieren.
+1. Repo Kopieren:
+    git clone https://github.com/jeng37/ACE-Mainsail-Fluidd-Patch.git
 2. Ausführen:
    cd ~/ACE-Mainsail-Fluidd-Patch
    chmod +x install.sh uninstall.sh
