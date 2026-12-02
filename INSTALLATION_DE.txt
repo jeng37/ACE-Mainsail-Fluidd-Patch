@@ -1,0 +1,15 @@
+ACE UI FIX für Fluidd v1.37.3 und Mainsail v2.18.2
+
+1. Repo Kopieren:
+    git clone https://github.com/jeng37/ACE-Mainsail-Fluidd-Patch.git
+2. Ausführen:
+   cd ~/ACE-Mainsail-Fluidd-Patch
+   chmod +x install.sh uninstall.sh
+   ./install.sh
+3. Browser vollständig schließen, neu öffnen und Strg+Umschalt+R drücken.
+
+Entfernen:
+   cd ~/ACE-Mainsail-Fluidd-Patch
+   ./uninstall.sh
+
+Dieser Fix verändert keine minifizierten JS/CSS-Bundles und führt kein Downgrade aus.
